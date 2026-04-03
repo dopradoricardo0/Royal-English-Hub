@@ -1,0 +1,241 @@
+You are a senior product designer and full-stack engineer.
+
+I have an English learning app focused on helping Brazilian users speak English in 8 weeks.
+
+The current lessons are too passive and text-based. I want you to completely redesign the lesson experience to be highly interactive, engaging, and focused on speaking fluency.
+
+---
+
+# 🎯 MAIN GOAL
+
+Transform lessons into an ACTIVE EXPERIENCE where the user:
+
+* speaks
+* interacts
+* makes decisions
+* receives instant feedback
+
+NOT just reading.
+
+---
+
+# 🧠 REDESIGN THE LESSON SYSTEM
+
+## Each lesson must include:
+
+### 1. INTERACTIVE FLOW (MANDATORY)
+
+Structure every lesson like this:
+
+1. Quick intro (10–20 seconds)
+2. Interactive practice
+3. Speaking challenge
+4. Mini real-life scenario
+5. Feedback + progress
+
+---
+
+### 2. MICRO-INTERACTIONS
+
+Replace passive reading with:
+
+* Tap to reveal answers
+* Drag-and-drop sentence building
+* Multiple choice with instant feedback
+* Fill in the blanks
+* Swipe interactions
+
+---
+
+### 3. SPEAKING-FIRST EXPERIENCE (CORE FEATURE)
+
+Add:
+
+* “Speak now” button
+* User records voice
+* AI evaluates:
+
+  * pronunciation
+  * fluency
+* Return:
+
+  * score (0–10)
+  * corrected sentence
+  * natural alternative
+
+---
+
+### 4. AI CONVERSATION INSIDE LESSON
+
+Add a button:
+👉 “Start conversation”
+
+* Simulate real dialogue
+* AI adapts to user level
+* Context examples:
+
+  * restaurant
+  * travel
+  * job interview
+  * daily conversation
+
+---
+
+### 5. SCENARIO-BASED LEARNING
+
+Instead of abstract exercises, create:
+
+* Real-life situations
+* User must respond actively
+
+Example:
+“You are at a restaurant. The waiter asks your order.”
+
+---
+
+### 6. SMART ERROR SYSTEM
+
+* Every mistake becomes:
+  → a flashcard
+  → a future review
+
+* Track weak areas
+
+* Reinforce automatically
+
+---
+
+### 7. GAMIFICATION SYSTEM
+
+Add:
+
+* XP points
+* Levels (Beginner → Fluent)
+* Streak (daily consistency)
+* Achievements
+* Progress bar per lesson
+
+---
+
+### 8. CHALLENGE MODE
+
+* Timed exercises
+* “Answer fast” mode
+* Daily missions (5 minutes)
+
+---
+
+### 9. EMOTIONAL FEEDBACK
+
+The app should motivate like a coach:
+
+Examples:
+
+* “Nice! You're improving 🔥”
+* “Let’s fix this together 👇”
+* “Almost perfect!”
+
+---
+
+### 10. PROGRESS TRACKING
+
+Show:
+
+* Lesson completion %
+* Fluency score
+* Speaking improvement over time
+
+---
+
+# 🌎 ADD LANGUAGE VARIATION (IMPORTANT)
+
+Allow user to choose:
+
+* American English 🇺🇸
+* British English 🇬🇧
+
+The system must:
+
+* Adapt vocabulary
+* Adapt pronunciation
+* Show differences when relevant
+
+Example:
+US: apartment
+UK: flat
+
+---
+
+# 🎮 ADD “DESTRAVA MODE” (DIFFERENTIAL)
+
+Create a button:
+
+👉 “Destravar agora (3 minutos)”
+
+When clicked:
+
+* Start instant AI conversation
+* No theory
+* Just speaking
+* Real-time correction
+
+---
+
+# 🎤 VOICE + AUDIO
+
+Integrate:
+
+* Speech-to-text (user speaks)
+* Text-to-speech (AI responds with voice)
+
+---
+
+# 🧩 UI / UX IMPROVEMENTS
+
+* Modern, clean design (Duolingo-style)
+* Big buttons, mobile-first
+* Clear progression
+* Minimal text, more action
+
+---
+
+# ⚙️ TECH IMPLEMENTATION
+
+Improve or create:
+
+* Lesson component structure
+* Reusable components
+* State management for progress
+* API endpoints for:
+
+  * chat
+  * pronunciation
+  * progress
+  * flashcards
+
+---
+
+# 🚀 FINAL EXPECTATION
+
+The app should feel like:
+
+👉 Duolingo + ChatGPT + Personal Coach
+
+Users should feel:
+
+* engaged
+* motivated
+* improving fast
+
+Focus on:
+👉 ACTION > READING
+👉 SPEAKING > THEORY
+
+---
+
+Now implement:
+
+* Improved lesson UI
+* Interactive components
+* Example lesson with all features working
+* Scalable structure for future lessons
