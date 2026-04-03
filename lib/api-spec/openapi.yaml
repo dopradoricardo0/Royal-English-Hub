@@ -1,22 +1,39 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Royal App API - Premium English Learning Platform
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: users
+    description: User management
+  - name: lessons
+    description: Lessons and course content
+  - name: flashcards
+    description: Flashcard system
+  - name: progress
+    description: User progress tracking
+  - name: simulations
+    description: Conversation simulations
+  - name: games
+    description: Interactive games
+  - name: gospel
+    description: Gospel Nations module
+  - name: kids
+    description: Kids Zone
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +41,495 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/profile:
+    get:
+      operationId: getUserProfile
+      tags: [users]
+      summary: Get user profile
+      responses:
+        "200":
+          description: User profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+    patch:
+      operationId: updateUserProfile
+      tags: [users]
+      summary: Update user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/onboarding:
+    post:
+      operationId: completeOnboarding
+      tags: [users]
+      summary: Complete onboarding
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OnboardingBody"
+      responses:
+        "200":
+          description: Onboarding complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProfile"
+
+  /users/streak:
+    post:
+      operationId: updateStreak
+      tags: [users]
+      summary: Update user streak
+      responses:
+        "200":
+          description: Updated streak
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakResponse"
+
+  /lessons:
+    get:
+      operationId: getLessons
+      tags: [lessons]
+      summary: Get all lessons
+      parameters:
+        - name: week
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: day
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of lessons
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Lesson"
+
+  /lessons/{id}:
+    get:
+      operationId: getLesson
+      tags: [lessons]
+      summary: Get a lesson by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Lesson
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Lesson"
+        "404":
+          description: Not found
+
+  /lessons/{id}/complete:
+    post:
+      operationId: completeLesson
+      tags: [lessons]
+      summary: Mark lesson as complete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progress updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+
+  /flashcards:
+    get:
+      operationId: getFlashcards
+      tags: [flashcards]
+      summary: Get flashcard decks
+      parameters:
+        - name: deck
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: type
+          in: query
+          schema:
+            type: ["string", "null"]
+            enum: ["standard", "gospel", "kids", null]
+      responses:
+        "200":
+          description: Flashcards
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Flashcard"
+
+  /flashcards/{id}/review:
+    post:
+      operationId: reviewFlashcard
+      tags: [flashcards]
+      summary: Record flashcard review result
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewFlashcardBody"
+      responses:
+        "200":
+          description: Review recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FlashcardReview"
+
+  /progress:
+    get:
+      operationId: getUserProgress
+      tags: [progress]
+      summary: Get user progress overview
+      responses:
+        "200":
+          description: Progress data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressOverview"
+
+  /progress/xp:
+    post:
+      operationId: addXp
+      tags: [progress]
+      summary: Add XP to user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddXpBody"
+      responses:
+        "200":
+          description: XP updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProgressOverview"
+
+  /progress/weekly-report:
+    get:
+      operationId: getWeeklyReport
+      tags: [progress]
+      summary: Get weekly progress report
+      responses:
+        "200":
+          description: Weekly report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WeeklyReport"
+
+  /simulations:
+    get:
+      operationId: getSimulations
+      tags: [simulations]
+      summary: Get all simulation scenarios
+      responses:
+        "200":
+          description: Simulation scenarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SimulationScenario"
+
+  /simulations/{id}/score:
+    post:
+      operationId: saveSimulationScore
+      tags: [simulations]
+      summary: Save simulation score
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveSimulationScoreBody"
+      responses:
+        "200":
+          description: Score saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SimulationScore"
+
+  /simulations/scores:
+    get:
+      operationId: getSimulationScores
+      tags: [simulations]
+      summary: Get user's simulation scores history
+      responses:
+        "200":
+          description: Scores history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SimulationScore"
+
+  /games/scores:
+    get:
+      operationId: getGameScores
+      tags: [games]
+      summary: Get leaderboard scores
+      parameters:
+        - name: game
+          in: query
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Game scores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GameScore"
+    post:
+      operationId: saveGameScore
+      tags: [games]
+      summary: Save a game score
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveGameScoreBody"
+      responses:
+        "200":
+          description: Score saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameScore"
+
+  /gospel/devotionals:
+    get:
+      operationId: getDevotionals
+      tags: [gospel]
+      summary: Get daily devotionals
+      responses:
+        "200":
+          description: Devotionals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Devotional"
+
+  /gospel/phrases:
+    get:
+      operationId: getGospelPhrases
+      tags: [gospel]
+      summary: Get gospel ready phrases
+      responses:
+        "200":
+          description: Gospel phrases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GospelPhrase"
+
+  /gospel/vocabulary:
+    get:
+      operationId: getGospelVocabulary
+      tags: [gospel]
+      summary: Get ministry vocabulary
+      responses:
+        "200":
+          description: Ministry vocabulary
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VocabularyItem"
+
+  /kids/profiles:
+    get:
+      operationId: getChildProfiles
+      tags: [kids]
+      summary: Get child profiles
+      responses:
+        "200":
+          description: Child profiles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChildProfile"
+    post:
+      operationId: createChildProfile
+      tags: [kids]
+      summary: Create a child profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateChildProfileBody"
+      responses:
+        "201":
+          description: Child profile created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildProfile"
+
+  /kids/profiles/{id}:
+    patch:
+      operationId: updateChildProfile
+      tags: [kids]
+      summary: Update a child profile
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateChildProfileBody"
+      responses:
+        "200":
+          description: Updated child profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChildProfile"
+
+  /kids/memory-verses:
+    get:
+      operationId: getMemoryVerses
+      tags: [kids]
+      summary: Get memory verses for kids
+      responses:
+        "200":
+          description: Memory verses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MemoryVerse"
+
+  /kids/progress:
+    post:
+      operationId: saveKidsProgress
+      tags: [kids]
+      summary: Save kids activity progress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SaveKidsProgressBody"
+      responses:
+        "200":
+          description: Progress saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/KidsProgress"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get home dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/daily-challenge:
+    get:
+      operationId: getDailyChallenge
+      tags: [dashboard]
+      summary: Get today's daily challenge
+      responses:
+        "200":
+          description: Daily challenge
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DailyChallenge"
+
+  /dashboard/phrase-of-day:
+    get:
+      operationId: getPhraseOfDay
+      tags: [dashboard]
+      summary: Get phrase of the day
+      responses:
+        "200":
+          description: Phrase of the day
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhraseOfDay"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +540,687 @@ components:
       required:
         - status
 
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        chosenAccent:
+          type: string
+        path:
+          type: string
+        hasGospelModule:
+          type: boolean
+        hasKidsZone:
+          type: boolean
+        onboardingComplete:
+          type: boolean
+        xp:
+          type: integer
+        streak:
+          type: integer
+        currentWeek:
+          type: integer
+        currentDay:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - chosenAccent
+        - path
+        - hasGospelModule
+        - hasKidsZone
+        - onboardingComplete
+        - xp
+        - streak
+        - currentWeek
+        - currentDay
+        - createdAt
+
+    UpdateUserProfileBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        chosenAccent:
+          type: ["string", "null"]
+        path:
+          type: ["string", "null"]
+        hasGospelModule:
+          type: ["boolean", "null"]
+        hasKidsZone:
+          type: ["boolean", "null"]
+
+    OnboardingBody:
+      type: object
+      properties:
+        name:
+          type: string
+        chosenAccent:
+          type: string
+        path:
+          type: string
+        hasGospelModule:
+          type: boolean
+        hasKidsZone:
+          type: boolean
+      required:
+        - name
+        - chosenAccent
+        - path
+        - hasGospelModule
+        - hasKidsZone
+
+    StreakResponse:
+      type: object
+      properties:
+        streak:
+          type: integer
+        lastActivity:
+          type: string
+      required:
+        - streak
+        - lastActivity
+
+    Lesson:
+      type: object
+      properties:
+        id:
+          type: integer
+        week:
+          type: integer
+        day:
+          type: integer
+        title:
+          type: string
+        titlePt:
+          type: string
+        description:
+          type: string
+        contentType:
+          type: string
+        content:
+          type: string
+        xpReward:
+          type: integer
+        isLocked:
+          type: boolean
+      required:
+        - id
+        - week
+        - day
+        - title
+        - titlePt
+        - description
+        - contentType
+        - content
+        - xpReward
+        - isLocked
+
+    Flashcard:
+      type: object
+      properties:
+        id:
+          type: integer
+        deck:
+          type: string
+        deckType:
+          type: string
+        wordEn:
+          type: string
+        wordPt:
+          type: string
+        phonetic:
+          type: string
+        exampleSentence:
+          type: string
+        exampleSentencePt:
+          type: string
+        contextBadge:
+          type: string
+        nextReview:
+          type: ["string", "null"]
+        difficulty:
+          type: ["string", "null"]
+      required:
+        - id
+        - deck
+        - deckType
+        - wordEn
+        - wordPt
+        - phonetic
+        - exampleSentence
+        - exampleSentencePt
+        - contextBadge
+
+    ReviewFlashcardBody:
+      type: object
+      properties:
+        difficulty:
+          type: string
+          enum: [easy, ok, hard]
+      required:
+        - difficulty
+
+    FlashcardReview:
+      type: object
+      properties:
+        id:
+          type: integer
+        nextReview:
+          type: string
+        difficulty:
+          type: string
+      required:
+        - id
+        - nextReview
+        - difficulty
+
+    ProgressOverview:
+      type: object
+      properties:
+        xp:
+          type: integer
+        streak:
+          type: integer
+        currentWeek:
+          type: integer
+        currentDay:
+          type: integer
+        lessonsCompleted:
+          type: integer
+        totalLessons:
+          type: integer
+        flashcardsReviewed:
+          type: integer
+        pronunciationAvgScore:
+          type: ["number", "null"]
+        weeklyXp:
+          type: integer
+      required:
+        - xp
+        - streak
+        - currentWeek
+        - currentDay
+        - lessonsCompleted
+        - totalLessons
+        - flashcardsReviewed
+        - weeklyXp
+
+    AddXpBody:
+      type: object
+      properties:
+        amount:
+          type: integer
+        source:
+          type: string
+      required:
+        - amount
+        - source
+
+    WeeklyReport:
+      type: object
+      properties:
+        weekNumber:
+          type: integer
+        lessonsCompleted:
+          type: integer
+        xpEarned:
+          type: integer
+        topPronunciationScore:
+          type: ["number", "null"]
+        streakMaintained:
+          type: boolean
+        aiTip:
+          type: string
+        generatedAt:
+          type: string
+      required:
+        - weekNumber
+        - lessonsCompleted
+        - xpEarned
+        - streakMaintained
+        - aiTip
+        - generatedAt
+
+    SimulationScenario:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        titlePt:
+          type: string
+        emoji:
+          type: string
+        context:
+          type: string
+        contextPt:
+          type: string
+        openingLine:
+          type: string
+        stages:
+          type: array
+          items:
+            type: string
+        vocabPanel:
+          type: array
+          items:
+            type: string
+        culturalTip:
+          type: string
+        culturalTipPt:
+          type: string
+        specificMetric:
+          type: string
+        specificMetricPt:
+          type: string
+        isGospelOnly:
+          type: boolean
+        accent:
+          type: ["string", "null"]
+      required:
+        - id
+        - title
+        - titlePt
+        - emoji
+        - context
+        - contextPt
+        - openingLine
+        - stages
+        - vocabPanel
+        - culturalTip
+        - culturalTipPt
+        - specificMetric
+        - specificMetricPt
+        - isGospelOnly
+
+    SaveSimulationScoreBody:
+      type: object
+      properties:
+        fluencyScore:
+          type: number
+        pronunciationScore:
+          type: number
+        vocabularyScore:
+          type: number
+        specificScore:
+          type: number
+        durationSeconds:
+          type: ["integer", "null"]
+      required:
+        - fluencyScore
+        - pronunciationScore
+        - vocabularyScore
+        - specificScore
+
+    SimulationScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        scenarioId:
+          type: string
+        fluencyScore:
+          type: number
+        pronunciationScore:
+          type: number
+        vocabularyScore:
+          type: number
+        specificScore:
+          type: number
+        durationSeconds:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - scenarioId
+        - fluencyScore
+        - pronunciationScore
+        - vocabularyScore
+        - specificScore
+        - createdAt
+
+    GameScore:
+      type: object
+      properties:
+        id:
+          type: integer
+        gameId:
+          type: string
+        score:
+          type: integer
+        playerName:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - gameId
+        - score
+        - playerName
+        - createdAt
+
+    SaveGameScoreBody:
+      type: object
+      properties:
+        gameId:
+          type: string
+        score:
+          type: integer
+        playerName:
+          type: string
+      required:
+        - gameId
+        - score
+        - playerName
+
+    Devotional:
+      type: object
+      properties:
+        id:
+          type: integer
+        dayOfWeek:
+          type: integer
+        verseEn:
+          type: string
+        versePt:
+          type: string
+        verseReference:
+          type: string
+        reflection:
+          type: string
+        reflectionPt:
+          type: string
+      required:
+        - id
+        - dayOfWeek
+        - verseEn
+        - versePt
+        - verseReference
+        - reflection
+        - reflectionPt
+
+    GospelPhrase:
+      type: object
+      properties:
+        id:
+          type: integer
+        phraseEn:
+          type: string
+        phrasePt:
+          type: string
+        context:
+          type: string
+        category:
+          type: string
+      required:
+        - id
+        - phraseEn
+        - phrasePt
+        - context
+        - category
+
+    VocabularyItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        wordEn:
+          type: string
+        wordPt:
+          type: string
+        phonetic:
+          type: string
+        category:
+          type: string
+      required:
+        - id
+        - wordEn
+        - wordPt
+        - phonetic
+        - category
+
+    ChildProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        parentUserId:
+          type: integer
+        name:
+          type: string
+        age:
+          type: integer
+        avatarType:
+          type: string
+        avatarSkin:
+          type: string
+        avatarHair:
+          type: string
+        chosenAccent:
+          type: string
+        xpKids:
+          type: integer
+        currentCountry:
+          type: ["string", "null"]
+        petType:
+          type: ["string", "null"]
+        petHappiness:
+          type: integer
+        petLevel:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - parentUserId
+        - name
+        - age
+        - avatarType
+        - avatarSkin
+        - avatarHair
+        - chosenAccent
+        - xpKids
+        - petHappiness
+        - petLevel
+        - createdAt
+
+    CreateChildProfileBody:
+      type: object
+      properties:
+        name:
+          type: string
+        age:
+          type: integer
+        avatarType:
+          type: string
+        avatarSkin:
+          type: string
+        avatarHair:
+          type: string
+        chosenAccent:
+          type: string
+        petType:
+          type: ["string", "null"]
+      required:
+        - name
+        - age
+        - avatarType
+        - avatarSkin
+        - avatarHair
+        - chosenAccent
+
+    UpdateChildProfileBody:
+      type: object
+      properties:
+        xpKids:
+          type: ["integer", "null"]
+        currentCountry:
+          type: ["string", "null"]
+        petType:
+          type: ["string", "null"]
+        petHappiness:
+          type: ["integer", "null"]
+        petLevel:
+          type: ["integer", "null"]
+
+    MemoryVerse:
+      type: object
+      properties:
+        id:
+          type: integer
+        verseEn:
+          type: string
+        versePt:
+          type: string
+        verseReference:
+          type: string
+        themeImageColor:
+          type: string
+      required:
+        - id
+        - verseEn
+        - versePt
+        - verseReference
+        - themeImageColor
+
+    SaveKidsProgressBody:
+      type: object
+      properties:
+        childId:
+          type: integer
+        activityType:
+          type: string
+        activityId:
+          type: string
+        starsEarned:
+          type: integer
+      required:
+        - childId
+        - activityType
+        - activityId
+        - starsEarned
+
+    KidsProgress:
+      type: object
+      properties:
+        id:
+          type: integer
+        childId:
+          type: integer
+        activityType:
+          type: string
+        activityId:
+          type: string
+        starsEarned:
+          type: integer
+        completedAt:
+          type: string
+      required:
+        - id
+        - childId
+        - activityType
+        - activityId
+        - starsEarned
+        - completedAt
+
+    DashboardSummary:
+      type: object
+      properties:
+        userName:
+          type: string
+        chosenAccent:
+          type: string
+        xp:
+          type: integer
+        streak:
+          type: integer
+        currentWeek:
+          type: integer
+        currentDay:
+          type: integer
+        hasGospelModule:
+          type: boolean
+        hasKidsZone:
+          type: boolean
+        lessonsCompletedToday:
+          type: integer
+        totalLessonsThisWeek:
+          type: integer
+        phraseOfDay:
+          $ref: "#/components/schemas/PhraseOfDay"
+      required:
+        - userName
+        - chosenAccent
+        - xp
+        - streak
+        - currentWeek
+        - currentDay
+        - hasGospelModule
+        - hasKidsZone
+        - lessonsCompletedToday
+        - totalLessonsThisWeek
+        - phraseOfDay
+
+    DailyChallenge:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [flashcard, simulation, game]
+        title:
+          type: string
+        titlePt:
+          type: string
+        description:
+          type: string
+        xpReward:
+          type: integer
+        isCompleted:
+          type: boolean
+        date:
+          type: string
+      required:
+        - id
+        - type
+        - title
+        - titlePt
+        - description
+        - xpReward
+        - isCompleted
+        - date
+
+    PhraseOfDay:
+      type: object
+      properties:
+        id:
+          type: integer
+        phraseEn:
+          type: string
+        phrasePt:
+          type: string
+        culturalNote:
+          type: string
+        accentBadge:
+          type: string
+        date:
+          type: string
+      required:
+        - id
+        - phraseEn
+        - phrasePt
+        - culturalNote
+        - accentBadge
+        - date
