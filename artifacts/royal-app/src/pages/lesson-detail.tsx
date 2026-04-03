@@ -59,7 +59,7 @@ function IntroStep({ step, onNext }: { step: Extract<LessonStep, { type: 'intro'
 // ──────────────────────────────────────────────
 function TapRevealStep({ step, onNext }: { step: Extract<LessonStep, { type: 'tap-reveal' }>, onNext: () => void }) {
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
-  const { speak } = useVoice();
+  const { playAudio: speak } = useVoice();
   const allRevealed = revealed.size === step.cards.length;
 
   return (
@@ -357,7 +357,7 @@ function SentenceBuilderStep({ step, onNext }: { step: Extract<LessonStep, { typ
 // Step Component: Accent Compare
 // ──────────────────────────────────────────────
 function AccentCompareStep({ step, onNext }: { step: Extract<LessonStep, { type: 'accent-compare' }>, onNext: () => void }) {
-  const { speak } = useVoice();
+  const { playAudio: speak } = useVoice();
   return (
     <div className="space-y-5">
       <div className="text-center space-y-1">
@@ -400,7 +400,7 @@ function AccentCompareStep({ step, onNext }: { step: Extract<LessonStep, { type:
 // Step Component: Speak Now
 // ──────────────────────────────────────────────
 function SpeakNowStep({ step, onNext }: { step: Extract<LessonStep, { type: 'speak-now' }>, onNext: () => void }) {
-  const { speak } = useVoice();
+  const { playAudio: speak } = useVoice();
   const [recording, setRecording] = useState(false);
   const [score, setScore] = useState<number | null>(null);
   const [transcript, setTranscript] = useState('');
@@ -538,7 +538,7 @@ function SpeakNowStep({ step, onNext }: { step: Extract<LessonStep, { type: 'spe
 // Step Component: Mini Scenario
 // ──────────────────────────────────────────────
 function ScenarioStep({ step, onNext }: { step: Extract<LessonStep, { type: 'scenario' }>, onNext: () => void }) {
-  const { speak } = useVoice();
+  const { playAudio: speak } = useVoice();
   const [visibleCount, setVisibleCount] = useState(1);
   const [showUserTurn, setShowUserTurn] = useState(false);
   const [userSpoken, setUserSpoken] = useState(false);
@@ -653,7 +653,7 @@ function CoachTipStep({ step, onNext }: { step: Extract<LessonStep, { type: 'coa
 // Destrava Mode Modal
 // ──────────────────────────────────────────────
 function DestravaModal({ prompt, onClose }: { prompt: string; onClose: () => void }) {
-  const { speak } = useVoice();
+  const { playAudio: speak } = useVoice();
   const [recording, setRecording] = useState(false);
   const [messages, setMessages] = useState<{ role: 'ai' | 'user'; text: string }[]>([
     { role: 'ai', text: "Hey! Let's talk! " + prompt }
