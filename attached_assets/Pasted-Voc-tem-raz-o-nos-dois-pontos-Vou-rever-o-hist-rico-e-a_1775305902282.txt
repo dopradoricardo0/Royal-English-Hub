@@ -1,0 +1,219 @@
+Você tem razão nos dois pontos. Vou rever o histórico e analisar as imagens corretamente antes de gerar o prompt.
+
+A Kids Zone foi planejada desde o início — me equivoquei ao mandar remover. E o botão de microfone da simulação precisa ser corrigido para gravação real de áudio.Agora tenho tudo claro. Diagnóstico antes do prompt:
+
+**Imagem 1 — Monte a frase:** validação aceita ordem errada ("meet Nice to you" marcado como certo). Bug de lógica.
+
+**Imagem 2 — Simulação:** estrutura excelente — contexto, vocabulário com áudio, estágios. O problema é o botão de microfone dourado que não grava de verdade — precisa usar a Web Speech API (`SpeechRecognition`) para capturar o áudio, transcrever, e responder com IA.
+
+**Imagem 3 — Kids Zone:** a seção existe mas está com tema completamente errado — fundo bege claro, fontes infantis coloridas, emoji doente. Precisa ser redesenhada com a identidade Royal (navy + dourado + vermelho) e com conteúdo real de inglês para crianças.
+
+---
+
+## Prompt correto — cole no Replit Agent
+
+---
+
+> **Continue o desenvolvimento do Royal App. Corrija 2 bugs e redesenhe 1 seção completa. Execute na ordem abaixo.**
+>
+> ---
+>
+> ## BUG 1 — Exercício "Monte a frase" aceitando ordem errada
+>
+> No componente de exercício de montar frase, a validação está incorreta — está aceitando qualquer combinação de palavras como correta independente da ordem. Corrija assim:
+>
+> ```typescript
+> // A resposta só é correta se CADA palavra estiver na posição EXATA
+> const isCorrect = correctAnswer.every(
+>   (word, index) => userAnswer[index]?.toLowerCase() === word.toLowerCase()
+> )
+>
+> // Feedback correto
+> if (isCorrect) {
+>   showFeedback('success', '✓ Perfeito! Ordem correta.')
+> } else {
+>   showFeedback('error', 'Quase! Preste atenção na ordem das palavras.')
+> }
+> ```
+>
+> O exemplo da imagem: "Prazer em te conhecer" = "Nice to meet you". O usuário montou "meet Nice to you" e o sistema aceitou como certo — isso não deve acontecer. A sequência correta é obrigatoriamente `["Nice", "to", "meet", "you"]` nessa ordem exata.
+>
+> A dica "Start with 'Nice'" já aparece — ótimo. Mantenha a dica. Apenas corrija a validação posicional.
+>
+> ---
+>
+> ## BUG 2 — Botão de microfone da simulação não grava áudio real
+>
+> Na tela de simulação de conversa (imagem do aeroporto JFK), o botão de microfone dourado existe mas não funciona corretamente. O problema é que ele não está usando a Web Speech API para reconhecimento de voz real. Corrija completamente:
+>
+> **Crie o hook `src/hooks/useSpeechRecognition.ts`:**
+>
+> ```typescript
+> import { useState, useRef, useCallback } from 'react'
+>
+> export function useSpeechRecognition(accent: string = 'american') {
+>   const [isListening, setIsListening] = useState(false)
+>   const [transcript, setTranscript] = useState('')
+>   const [error, setError] = useState<string | null>(null)
+>   const recognitionRef = useRef<any>(null)
+>
+>   const LANG_CODES: Record<string, string> = {
+>     american: 'en-US',
+>     british: 'en-GB',
+>     australian: 'en-AU',
+>     irish: 'en-IE',
+>     canadian: 'en-CA'
+>   }
+>
+>   const startListening = useCallback(() => {
+>     const SpeechRecognition =
+>       (window as any).SpeechRecognition ||
+>       (window as any).webkitSpeechRecognition
+>
+>     if (!SpeechRecognition) {
+>       setError('Seu navegador não suporta reconhecimento de voz. Use Chrome.')
+>       return
+>     }
+>
+>     const recognition = new SpeechRecognition()
+>     recognition.lang = LANG_CODES[accent] || 'en-US'
+>     recognition.continuous = false
+>     recognition.interimResults = true
+>     recognition.maxAlternatives = 1
+>
+>     recognition.onstart = () => {
+>       setIsListening(true)
+>       setTranscript('')
+>       setError(null)
+>     }
+>
+>     recognition.onresult = (event: any) => {
+>       let interimTranscript = ''
+>       let finalTranscript = ''
+>       for (let i = event.resultIndex; i < event.results.length; i++) {
+>         const t = event.results[i][0].transcript
+>         if (event.results[i].isFinal) finalTranscript += t
+>         else interimTranscript += t
+>       }
+>       setTranscript(finalTranscript || interimTranscript)
+>     }
+>
+>     recognition.onerror = (event: any) => {
+>       setError(
+>         event.error === 'not-allowed'
+>           ? 'Permissão de microfone negada. Clique no cadeado no navegador e permita o microfone.'
+>           : `Erro: ${event.error}. Tente novamente.`
+>       )
+>       setIsListening(false)
+>     }
+>
+>     recognition.onend = () => setIsListening(false)
+>
+>     recognitionRef.current = recognition
+>     recognition.start()
+>   }, [accent])
+>
+>   const stopListening = useCallback(() => {
+>     recognitionRef.current?.stop()
+>     setIsListening(false)
+>   }, [])
+>
+>   return { isListening, transcript, error, startListening, stopListening }
+> }
+> ```
+>
+> **Atualize o componente de simulação para usar este hook:**
+>
+> O botão de microfone deve ter 3 estados visuais claros:
+> - **Inativo:** fundo `#C9A84C` (dourado), ícone de microfone branco, label "Pressione para falar"
+> - **Gravando:** fundo `#C62828` (vermelho pulsando com CSS animation `pulse 1s infinite`), ícone de microfone branco, label "Ouvindo... pressione para parar" + indicador de onda sonora animada (3 barras verticais oscilando)
+> - **Processando:** fundo `#283593` (azul), spinner animado, label "Processando..."
+>
+> **Fluxo completo da simulação:**
+> 1. IA fala a frase do estágio atual via `window.speechSynthesis.speak()` com `lang = 'en-US'` (ou o sotaque do usuário)
+> 2. Botão de microfone aparece — usuário pressiona
+> 3. `startListening()` é chamado — botão fica vermelho pulsando
+> 4. Usuário fala — transcript aparece em tempo real abaixo do botão em texto italic muted
+> 5. Usuário pressiona novamente para parar (ou silêncio por 3s dispara `stopListening()` automaticamente via `setTimeout`)
+> 6. O transcript capturado é exibido como balão de fala do usuário na conversa (fundo `#1A237E`, texto branco, alinhado à direita)
+> 7. Após 1 segundo, a IA responde com a próxima frase do estágio (próximo turno do script) via `speechSynthesis` e o balão da IA aparece (fundo `#111827`, texto branco, alinhado à esquerda)
+> 8. Se o transcript estiver vazio após parar, mostrar: "Não consegui ouvir. Tente falar mais perto do microfone."
+>
+> **Mensagem de permissão:** se o navegador pedir permissão de microfone, mostrar um modal antes de iniciar com: "O Royal App precisa acessar seu microfone para praticar sua pronúncia. Clique em 'Permitir' quando o navegador solicitar." com botão "Entendi, continuar" que então chama `startListening()`.
+>
+> **Script de simulação — Aeroporto JFK (já existente, apenas garantir que funciona):**
+> ```typescript
+> const airportScript = [
+>   { role: 'ai', text: 'Good afternoon. Passport and boarding pass, please.' },
+>   { role: 'user', prompt: 'Apresente seu passaporte e diga de onde você vem' },
+>   { role: 'ai', text: 'What is the purpose of your visit?' },
+>   { role: 'user', prompt: 'Diga que veio a turismo por 2 semanas' },
+>   { role: 'ai', text: 'Where will you be staying?' },
+>   { role: 'user', prompt: 'Diga o nome de um hotel em Nova York' },
+>   { role: 'ai', text: 'Enjoy your stay. Welcome to the United States.' },
+> ]
+> ```
+>
+> O botão de áudio (🔊) ao lado de cada frase da IA também deve funcionar — ao clicar, falar aquela frase específica via `speechSynthesis` com o sotaque correto do usuário.
+>
+> ---
+>
+> ## REDESIGN COMPLETO — Kids Zone (manter a seção, corrigir tudo)
+>
+> A Kids Zone DEVE existir no app — é parte do planejamento original. O problema atual é que o design está completamente errado: fundo bege claro, fontes infantis aleatórias coloridas, emoji doente sem contexto. Redesenhe completamente mantendo a identidade Royal mas com elementos visuais adequados para crianças de 6 a 12 anos.
+>
+> **Rota:** `/kids` — acessível pelo menu principal ou por um card na Home se `profile.has_kids_zone = true`
+>
+> **Design da Kids Zone — identidade Royal adaptada para crianças:**
+> - Background: `#0A0F1E` (navy — mantém identidade Royal)
+> - Título: "Kids Zone 👑" em `#C9A84C` (dourado), fonte bold 28px
+> - Subtítulo: "Aprenda inglês brincando!" em `#F5D17A`, 16px
+> - Cards de aventuras: fundo `#1A237E` (azul royal) com borda `#C9A84C` dourada, border-radius 16px
+> - Botões: `#C62828` vermelho com texto branco — mesmo padrão Royal
+> - Remover o emoji doente e o fundo bege — substituir por conteúdo real
+>
+> **Conteúdo da Kids Zone — 4 aventuras:**
+>
+> **Aventura 1 — Palavras & Sons 🔤**
+> - Flashcards de vocabulário básico com imagem emoji + palavra em inglês + tradução
+> - Categorias: Animals, Colors, Numbers, Food, Family
+> - Mecânica: mostrar emoji (ex: 🐶), aluno ouve a palavra "dog", tenta falar, recebe feedback simples ✓ ou ✗
+> - Cards: `[{emoji:'🐶', english:'dog', portuguese:'cachorro'}, {emoji:'🐱', english:'cat', portuguese:'gato'}, {emoji:'🐘', english:'elephant', portuguese:'elefante'}, {emoji:'🦁', english:'lion', portuguese:'leão'}, {emoji:'🐬', english:'dolphin', portuguese:'golfinho'}, {emoji:'🍎', english:'apple', portuguese:'maçã'}, {emoji:'🍌', english:'banana', portuguese:'banana'}, {emoji:'🎨', english:'red', portuguese:'vermelho'}, {emoji:'💙', english:'blue', portuguese:'azul'}, {emoji:'💛', english:'yellow', portuguese:'amarelo'}]`
+>
+> **Aventura 2 — Monte a Frase 🧩**
+> - Igual ao exercício da imagem 1 mas com frases infantis simples
+> - Frases: "I have a cat", "She is happy", "We love school", "The dog is big", "I like ice cream"
+> - Interface igual mas com XP +20 por acerto
+> - Validação CORRETA de ordem (mesmo fix do Bug 1)
+>
+> **Aventura 3 — Cante em Inglês 🎵**
+> - 3 músicas/rimas clássicas infantis em inglês com letra em português abaixo
+> - "Twinkle Twinkle Little Star", "Head Shoulders Knees and Toes", "Old MacDonald Had a Farm"
+> - Cada linha da letra tem um botão 🔊 que fala aquela linha via speechSynthesis em `en-US`
+> - Botão "Ouvir tudo" que fala a música completa linha por linha com intervalo de 2s entre linhas
+>
+> **Aventura 4 — Palavras do Evangelho para Crianças ✝️**
+> - Versículos simples em inglês com tradução, para crianças
+> - "God loves you." / "Deus te ama."
+> - "Jesus is my friend." / "Jesus é meu amigo."
+> - "Be kind to others." / "Seja gentil com os outros."
+> - "I can do all things." / "Eu posso fazer todas as coisas."
+> - Cada versículo: card navy com borda dourada, texto inglês grande branco, tradução pequena muted, botão 🔊 para ouvir
+>
+> **Progresso na Kids Zone:**
+> - XP separado do adulto (campo `kids_xp` no Supabase — adicionar coluna se não existir)
+> - Estrelinhas ⭐ em vez de XP numbers — mais adequado para crianças
+> - Ao completar uma aventura: animação de confetti CSS (keyframes com elementos coloridos caindo) + mensagem "Incrível! Você ganhou 3 estrelas! ⭐⭐⭐"
+>
+> **Navegação da Kids Zone:**
+> - Botão "Voltar" no topo esquerdo em `#C9A84C` com seta ← para voltar para Home
+> - Sem bottom tab bar enquanto estiver na Kids Zone (substituir por navegação interna simples)
+>
+> ---
+>
+> **Ao finalizar, confirme:**
+> 1. Bug de ordem de palavras corrigido — "meet Nice to you" agora retorna erro
+> 2. Microfone da simulação grava voz real e exibe transcript na tela
+> 3. Kids Zone redesenhada com identidade Royal e 4 aventuras funcionando
+> 4. Nenhuma tela com fundo branco ou bege — tudo navy `#0A0F1E`
+> 5. Mostrar no console: "Royal App — microfone ativo, Kids Zone Royal ✓"

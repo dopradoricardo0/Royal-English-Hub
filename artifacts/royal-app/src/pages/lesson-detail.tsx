@@ -256,12 +256,16 @@ function FillBlankStep({ step, onNext }: { step: Extract<LessonStep, { type: 'fi
 // Step Component: Sentence Builder
 // ──────────────────────────────────────────────
 function SentenceBuilderStep({ step, onNext }: { step: Extract<LessonStep, { type: 'sentence-builder' }>, onNext: () => void }) {
-  const scrambled = [...step.words].sort(() => Math.random() - 0.5);
+  // Scramble once with ref so re-renders don't re-shuffle
+  const scrambled = useRef([...step.words].sort(() => Math.random() - 0.5)).current;
   const [available, setAvailable] = useState(scrambled);
   const [built, setBuilt] = useState<string[]>([]);
   const [checked, setChecked] = useState(false);
   const correctSentence = step.words.join(' ');
-  const isCorrect = built.join(' ') === correctSentence;
+
+  // Positional check: every word must be in the EXACT same position as step.words
+  const isCorrect = built.length === step.words.length &&
+    step.words.every((word, index) => built[index]?.toLowerCase() === word.toLowerCase());
 
   const addWord = (word: string, idx: number) => {
     if (checked) return;
