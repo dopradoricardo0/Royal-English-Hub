@@ -15,11 +15,35 @@ Royal App is a premium, mobile-first English learning web app for Brazilian Port
 - **Package manager**: pnpm
 - **Frontend**: React + TypeScript + Tailwind CSS + Vite (artifacts/royal-app)
 - **Backend**: Express 5 (artifacts/api-server)
-- **Database**: PostgreSQL + Drizzle ORM
+- **Database**: PostgreSQL + Drizzle ORM (primary backend data)
+- **Auth**: Supabase Auth (graceful fallback to localStorage when keys missing)
 - **Voice**: ElevenLabs TTS API + Web Speech API fallback
 - **Routing**: Wouter
 - **State**: React Query + React Context
 - **Animations**: Framer Motion
+
+## Royal Design Tokens (index.css)
+
+| Token | Hex | Use |
+|---|---|---|
+| `--royal-navy` | `#0A0F1E` | Page background |
+| `--royal-navy-card` | `#111827` | Card background |
+| `--royal-navy-border` | `#1E2A3A` | Borders |
+| `--royal-blue-mid` | `#283593` | Module cards, secondary buttons |
+| `--royal-red` | `#C62828` | CTA buttons, progress bars |
+| `--royal-red-vivid` | `#E53935` | Hover state |
+| `--royal-gold` | `#C9A84C` | Active nav icons, XP bar, accents |
+| `--royal-gold-light` | `#F5D17A` | Headings, highlighted text |
+
+Tailwind utilities available: `bg-royal-navy`, `text-royal-gold`, `border-royal-red`, etc.
+
+## Auth (Supabase)
+
+- **Client**: `src/lib/supabase.ts` — graceful null when `VITE_SUPABASE_URL`/`VITE_SUPABASE_ANON_KEY` not set
+- **Hook**: `src/hooks/useAuth.ts` — signUp / signIn / signOut / updateProfile / addXP
+- **Login page**: `/login`
+- **Signup page**: `/signup`
+- Required env vars: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`
 
 ## Features
 

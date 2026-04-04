@@ -7,9 +7,10 @@ interface SpeakerButtonProps {
   accent?: string;
   size?: "sm" | "md" | "lg";
   className?: string;
+  slow?: boolean;
 }
 
-export function SpeakerButton({ text, accent, size = "md", className }: SpeakerButtonProps) {
+export function SpeakerButton({ text, accent, size = "md", className, slow = false }: SpeakerButtonProps) {
   const { playAudio, isPlaying } = useVoice(accent);
 
   const sizeClasses = {
@@ -31,12 +32,13 @@ export function SpeakerButton({ text, accent, size = "md", className }: SpeakerB
         e.preventDefault();
         e.stopPropagation();
         if (!isPlaying) {
-          playAudio(text, accent);
+          playAudio(text, slow);
         }
       }}
       disabled={isPlaying}
       className={cn(
-        "rounded-full flex items-center justify-center transition-all bg-secondary/50 hover:bg-secondary border border-border/50",
+        "rounded-full flex items-center justify-center transition-all",
+        "bg-secondary/50 hover:bg-secondary border border-border/50",
         isPlaying ? "text-primary border-primary animate-pulse" : "text-foreground",
         sizeClasses[size],
         className

@@ -19,6 +19,8 @@ import Simulation from "@/pages/simulation";
 import Progress from "@/pages/progress";
 import Gospel from "@/pages/gospel";
 import Kids from "@/pages/kids";
+import Login from "@/pages/auth/login";
+import Signup from "@/pages/auth/signup";
 
 const queryClient = new QueryClient();
 
@@ -39,6 +41,11 @@ function AppContent() {
     <div className="max-w-md mx-auto min-h-[100dvh] bg-background text-foreground relative overflow-x-hidden shadow-2xl border-x border-border/20">
       <ElevenLabsBanner />
       <Switch>
+        {/* Auth Routes */}
+        <Route path="/login" component={Login} />
+        <Route path="/signup" component={Signup} />
+
+        {/* Onboarding */}
         <Route path="/onboarding" component={Onboarding} />
         
         {/* Protected Routes */}
@@ -54,7 +61,6 @@ function AppContent() {
         <Route path="/progress" component={() => <ProtectedRoute component={Progress} />} />
         <Route path="/gospel" component={() => <ProtectedRoute component={Gospel} />} />
         
-        {/* Kids Zone and nested paths */}
         <Route path="/kids" component={() => <ProtectedRoute component={Kids} />} />
         <Route path="/kids/:section" component={() => <ProtectedRoute component={Kids} />} />
         

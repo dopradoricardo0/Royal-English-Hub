@@ -6,7 +6,7 @@ export function BottomNav() {
   const [location] = useLocation();
   const { hasGospelModule, hasKidsZone } = useUser();
 
-  const hiddenRoutes = ["/onboarding", "/kids/adventure", "/kids/missionaries", "/kids/fun"];
+  const hiddenRoutes = ["/onboarding", "/login", "/signup", "/kids/adventure", "/kids/missionaries", "/kids/fun"];
   if (hiddenRoutes.includes(location)) {
     return null;
   }
@@ -34,19 +34,21 @@ export function BottomNav() {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-card border-t border-border pb-safe z-50">
-      <div className="flex items-center justify-around p-2 overflow-x-auto gap-2">
+    <div className="fixed bottom-0 left-0 right-0 max-w-md mx-auto pb-safe z-50"
+      style={{ background: '#0A0F1E', borderTop: '1px solid #1E2A3A' }}>
+      <div className="flex items-center justify-around p-2 overflow-x-auto gap-1">
         {navItems.map((item) => {
           const isActive = location === item.href;
           return (
             <Link key={item.href} href={item.href} className="flex-shrink-0">
               <div 
                 className={`flex flex-col items-center justify-center w-14 h-12 rounded-xl transition-all ${
-                  isActive ? "text-primary" : "text-muted-foreground hover:text-foreground"
+                  isActive ? "" : "hover:opacity-80"
                 }`}
+                style={{ color: isActive ? '#C9A84C' : '#8A95A5' }}
               >
-                <item.icon className={`w-5 h-5 ${isActive ? "mb-1" : ""}`} />
-                <span className={`text-[10px] font-medium ${isActive ? "opacity-100" : "opacity-70"}`}>
+                <item.icon className="w-5 h-5 mb-0.5" />
+                <span className="text-[10px] font-medium">
                   {item.label}
                 </span>
               </div>

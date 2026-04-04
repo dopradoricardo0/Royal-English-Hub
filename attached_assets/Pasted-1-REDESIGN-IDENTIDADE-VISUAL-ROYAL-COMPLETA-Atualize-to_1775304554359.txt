@@ -1,0 +1,415 @@
+1. REDESIGN — IDENTIDADE VISUAL ROYAL COMPLETA
+Atualize todo o sistema de cores do app para a paleta Royal oficial. Substitua TODAS as ocorrências das cores antigas pelas novas abaixo.
+Paleta obrigatória — crie um arquivo src/styles/royal-theme.css ou src/lib/theme.ts com estas variáveis e aplique globalmente:
+css/* Royal App — Design Tokens */
+--royal-navy:        #0A0F1E;   /* background principal de todas as telas */
+--royal-navy-card:   #111827;   /* background de cards e superfícies */
+--royal-navy-border: #1E2A3A;   /* bordas sutis */
+
+--royal-blue:        #1A237E;   /* azul royal — cor institucional */
+--royal-blue-mid:    #283593;   /* botões, cards de módulo */
+--royal-blue-light:  #3949AB;   /* hover states, ícones */
+--royal-blue-glow:   rgba(26, 35, 126, 0.3); /* sombra/glow azul */
+
+--royal-red:         #C62828;   /* vermelho imperial — CTAs, destaque */
+--royal-red-vivid:   #E53935;   /* badges, alertas, progresso */
+--royal-red-soft:    rgba(198, 40, 40, 0.15); /* backgrounds sutis vermelhos */
+
+--royal-gold:        #C9A84C;   /* dourado — accent principal */
+--royal-gold-light:  #F5D17A;   /* texto dourado em backgrounds escuros */
+--royal-gold-soft:   rgba(201, 168, 76, 0.15); /* backgrounds sutis dourados */
+
+--royal-white:       #F0F0F0;   /* texto principal */
+--royal-muted:       #8A95A5;   /* texto secundário/muted */
+Regras de aplicação obrigatórias:
+
+Fundo de TODAS as telas: --royal-navy (#0A0F1E)
+Cards normais: --royal-navy-card com borda --royal-navy-border
+Cards de módulo/feature: background --royal-blue ou --royal-blue-mid
+Botão primário (CTA): background --royal-red, texto branco — hover: --royal-red-vivid
+Botão secundário: background --royal-blue-mid, texto --royal-gold-light
+Tab bar ativa: --royal-gold
+Tab bar inativa: --royal-muted
+Texto principal: --royal-white
+Texto muted/labels: --royal-muted
+Badges de destaque: background --royal-gold, texto --royal-navy
+Badges de status: background --royal-red-soft, texto --royal-red-vivid
+Accent lines e separadores: --royal-blue-light
+Progress bars: fill --royal-red, track --royal-navy-border
+Score/XP bar: fill --royal-gold, track --royal-navy-border
+Ícones de navegação ativos: --royal-gold
+Bordas de cards destacados (Royal Pro, Gospel): --royal-gold 1.5px
+
+Aplicações específicas por tela:
+
+Onboarding slides: background navy, headline em --royal-gold-light, CTA vermelho
+Accent Selector: card selecionado com borda --royal-gold 2px e fundo --royal-blue-mid
+Home Dashboard: progress card com fundo --royal-blue, XP bar dourada, streak badge vermelho
+Week grid: semana ativa com fundo --royal-red-soft e borda vermelha, semanas bloqueadas com fundo --royal-navy-card e ícone de cadeado muted
+Gospel Nations Hub: header com fundo --royal-blue, ícone de globo + cruz em --royal-gold
+Flashcard frente: background --royal-blue-mid, palavra em --royal-white 28px, fonética em --royal-gold
+Flashcard verso: background --royal-navy-card com borda --royal-blue-light
+Bottom tab bar: background --royal-navy com border-top --royal-navy-border
+
+
+2. SUPABASE — AUTH + BANCO DE DADOS COMPLETO
+Configure o Supabase do zero e conecte ao app. Se já existe um projeto Supabase criado anteriormente, verifique e complete. Se não existe, crie.
+Instale as dependências necessárias:
+bashnpm install @supabase/supabase-js
+Crie o arquivo src/lib/supabase.ts:
+typescriptimport { createClient } from '@supabase/supabase-js'
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+export const supabase = createClient(supabaseUrl, supabaseKey)
+Crie o arquivo .env com as variáveis (deixe os valores vazios para o usuário preencher):
+VITE_SUPABASE_URL=your_supabase_project_url
+VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+VITE_ELEVENLABS_API_KEY=your_elevenlabs_key
+Execute este SQL no Supabase para criar todas as tabelas:
+sql-- Tabela de usuários
+create table public.users (
+  id uuid references auth.users primary key,
+  name text,
+  email text,
+  chosen_accent text default 'american',
+  is_pro boolean default false,
+  has_gospel_module boolean default false,
+  current_week integer default 1,
+  current_day integer default 1,
+  xp integer default 0,
+  streak integer default 0,
+  last_activity_date date,
+  created_at timestamp with time zone default timezone('utc', now())
+);
+
+-- Lições do Destrava
+create table public.lessons (
+  id uuid default gen_random_uuid() primary key,
+  week_number integer not null,
+  day_number integer not null,
+  title text not null,
+  type text check (type in ('vocabulario','shadowing','conversacao','checkpoint')),
+  description text,
+  duration_minutes integer default 15,
+  is_locked boolean default true,
+  content_text text
+);
+
+-- Flashcards
+create table public.flashcards (
+  id uuid default gen_random_uuid() primary key,
+  deck_id text not null,
+  deck_name text not null,
+  front_text text not null,
+  back_text text not null,
+  phonetic text,
+  example_sentence text,
+  category text,
+  sort_order integer default 0
+);
+
+-- Progresso do usuário
+create table public.user_progress (
+  id uuid default gen_random_uuid() primary key,
+  user_id uuid references public.users(id),
+  lesson_id uuid references public.lessons(id),
+  flashcard_id uuid references public.flashcards(id),
+  difficulty text check (difficulty in ('hard','ok','easy')),
+  next_review_date date,
+  score integer,
+  clarity_score integer,
+  completed_at timestamp with time zone default timezone('utc', now())
+);
+
+-- Frases Gospel
+create table public.gospel_phrases (
+  id uuid default gen_random_uuid() primary key,
+  phrase_english text not null,
+  phrase_portuguese text not null,
+  phonetic text,
+  context_tag text,
+  sort_order integer default 0
+);
+
+-- Vocabulário Gospel
+create table public.gospel_vocabulary (
+  id uuid default gen_random_uuid() primary key,
+  word_english text not null,
+  word_portuguese text not null,
+  phonetic text,
+  example_sentence text,
+  category text default 'ministry'
+);
+
+-- Devocional diário
+create table public.daily_devotional (
+  id uuid default gen_random_uuid() primary key,
+  verse_english text not null,
+  verse_reference text not null,
+  reflection_english text,
+  devotional_date date unique
+);
+
+-- Enable RLS
+alter table public.users enable row level security;
+alter table public.user_progress enable row level security;
+create policy "Users can manage own data" on public.users for all using (auth.uid() = id);
+create policy "Users can manage own progress" on public.user_progress for all using (auth.uid() = user_id);
+Crie o hook src/hooks/useAuth.ts:
+typescriptimport { useState, useEffect } from 'react'
+import { supabase } from '../lib/supabase'
+
+export function useAuth() {
+  const [user, setUser] = useState(null)
+  const [profile, setProfile] = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setUser(session?.user ?? null)
+      if (session?.user) loadProfile(session.user.id)
+      setLoading(false)
+    })
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+      if (session?.user) loadProfile(session.user.id)
+    })
+    return () => subscription.unsubscribe()
+  }, [])
+
+  async function loadProfile(userId: string) {
+    const { data } = await supabase.from('users').select('*').eq('id', userId).single()
+    setProfile(data)
+  }
+
+  async function signUp(email: string, password: string, name: string) {
+    const { data, error } = await supabase.auth.signUp({ email, password })
+    if (data.user && !error) {
+      await supabase.from('users').insert({ id: data.user.id, email, name })
+    }
+    return { data, error }
+  }
+
+  async function signIn(email: string, password: string) {
+    return await supabase.auth.signInWithPassword({ email, password })
+  }
+
+  async function signOut() {
+    await supabase.auth.signOut()
+    setProfile(null)
+  }
+
+  async function updateProfile(updates: object) {
+    if (!user) return
+    const { data } = await supabase.from('users').update(updates).eq('id', user.id).select().single()
+    setProfile(data)
+    return data
+  }
+
+  return { user, profile, loading, signUp, signIn, signOut, updateProfile }
+}
+Conecte o useAuth em todas as telas: telas de signup e login devem chamar as funções reais. Após login, redirecionar para Home. Logout no menu de perfil. Se o usuário já está logado ao abrir o app, pular onboarding e ir direto para Home.
+Seed de dados iniciais — execute este SQL no Supabase:
+sql-- Semana 1 do Destrava
+insert into public.lessons (week_number, day_number, title, type, description, duration_minutes, is_locked) values
+(1, 1, 'Welcome to Royal — Your English Journey Starts Now', 'vocabulario', 'Aprenda as 20 palavras mais usadas no inglês do dia a dia com pronúncia no sotaque escolhido.', 15, false),
+(1, 2, 'Sound Like a Native — Shadowing Technique', 'shadowing', 'Ouça e repita frases de nativos. Foque no ritmo e entonação, não na perfeição.', 20, false),
+(1, 3, 'Your First Real Conversation with AI', 'conversacao', 'Simule uma conversa de apresentação pessoal com o professor IA no seu sotaque escolhido.', 25, false),
+(1, 4, 'Pronunciation Secrets — Sounds That Trap Brazilians', 'shadowing', 'Os 5 sons do inglês que mais travam brasileiros e como corrigi-los hoje.', 20, false),
+(1, 5, 'Week 1 Checkpoint — Show What You Know', 'checkpoint', 'Grave um áudio de 60 segundos se apresentando em inglês. Receba score de pronúncia e fluência.', 30, false);
+
+-- Flashcards Pronúncia Essencial
+insert into public.flashcards (deck_id, deck_name, front_text, back_text, phonetic, example_sentence, category, sort_order) values
+('pronunciation', 'Pronúncia Essencial', 'Comfortable', 'Confortável', '[ˈkʌmftəbəl]', 'This chair is very comfortable.', 'pronunciation', 1),
+('pronunciation', 'Pronúncia Essencial', 'Particularly', 'Particularmente', '[pəˈtɪkjələrli]', 'I am not particularly hungry right now.', 'pronunciation', 2),
+('pronunciation', 'Pronúncia Essencial', 'Entrepreneur', 'Empreendedor', '[ˌɒntrəprəˈnɜːr]', 'She is a successful entrepreneur.', 'pronunciation', 3),
+('pronunciation', 'Pronúncia Essencial', 'Vocabulary', 'Vocabulário', '[vəˈkæbjʊləri]', 'Reading expands your vocabulary.', 'pronunciation', 4),
+('pronunciation', 'Pronúncia Essencial', 'Thoroughly', 'Completamente', '[ˈθʌrəli]', 'She thoroughly enjoyed the concert.', 'pronunciation', 5),
+('pronunciation', 'Pronúncia Essencial', 'Acknowledge', 'Reconhecer', '[əkˈnɒlɪdʒ]', 'Please acknowledge receipt of this email.', 'pronunciation', 6),
+('pronunciation', 'Pronúncia Essencial', 'Opportunity', 'Oportunidade', '[ˌɒpəˈtjuːnɪti]', 'This is a great opportunity for growth.', 'pronunciation', 7);
+
+-- Flashcards Gospel
+insert into public.flashcards (deck_id, deck_name, front_text, back_text, phonetic, example_sentence, category, sort_order) values
+('gospel-ministry', 'Vocabulário do Ministério', 'Salvation', 'Salvação', '[sælˈveɪʃən]', 'Salvation is a gift from God.', 'gospel-ministry', 1),
+('gospel-ministry', 'Vocabulário do Ministério', 'Grace', 'Graça', '[ɡreɪs]', 'We are saved by grace through faith.', 'gospel-ministry', 2),
+('gospel-ministry', 'Vocabulário do Ministério', 'Holy Spirit', 'Espírito Santo', '[ˈhoʊli ˈspɪrɪt]', 'The Holy Spirit guides us into truth.', 'gospel-ministry', 3),
+('gospel-ministry', 'Vocabulário do Ministério', 'Repentance', 'Arrependimento', '[rɪˈpentəns]', 'True repentance changes the heart.', 'gospel-ministry', 4),
+('gospel-ministry', 'Vocabulário do Ministério', 'Gospel', 'Evangelho', '[ˈɡɒspəl]', 'We are called to preach the Gospel to all nations.', 'gospel-ministry', 5),
+('gospel-ministry', 'Vocabulário do Ministério', 'Kingdom of God', 'Reino de Deus', '[ˈkɪŋdəm əv ɡɒd]', 'Seek first the Kingdom of God.', 'gospel-ministry', 6),
+('gospel-ministry', 'Vocabulário do Ministério', 'Anointing', 'Unção', '[əˈnɔɪntɪŋ]', 'The anointing breaks every yoke.', 'gospel-ministry', 7);
+
+-- Frases Gospel
+insert into public.gospel_phrases (phrase_english, phrase_portuguese, phonetic, context_tag, sort_order) values
+('Can I pray for you?', 'Posso orar por você?', '[kæn aɪ preɪ fər juː]', 'street-evangelism', 1),
+('Jesus loves you and has a plan for your life.', 'Jesus te ama e tem um plano para sua vida.', '[ˈdʒiːzəs lʌvz juː]', 'gospel-presentation', 2),
+('Would you like to know more about the Gospel?', 'Gostaria de saber mais sobre o Evangelho?', '[wʊd juː laɪk]', 'door-to-door', 3),
+('Let''s open the Bible together.', 'Vamos abrir a Bíblia juntos.', '[lets ˈoʊpən ðə ˈbaɪbəl]', 'bible-study', 4),
+('Have you ever asked Jesus into your heart?', 'Você já convidou Jesus para entrar no seu coração?', '[hæv juː ˈevər æskt]', 'salvation-call', 5),
+('God heals today, just as He did in the Bible.', 'Deus cura hoje, assim como fazia na Bíblia.', '[ɡɒd hiːlz təˈdeɪ]', 'healing-ministry', 6),
+('I am here as a missionary from Brazil.', 'Estou aqui como missionário do Brasil.', '[aɪ æm hɪər æz ə ˈmɪʃəˌneri]', 'introduction', 7),
+('I believe God has a word for you today.', 'Creio que Deus tem uma palavra para você hoje.', '[aɪ bɪˈliːv ɡɒd hæz]', 'prophetic', 8);
+
+-- Devocional — 7 dias
+insert into public.daily_devotional (verse_english, verse_reference, reflection_english, devotional_date) values
+('For God so loved the world that he gave his one and only Son.', 'John 3:16', 'Today, practice saying this verse out loud in your chosen accent. Let each word land with intention.', current_date),
+('I can do all things through Christ who strengthens me.', 'Philippians 4:13', 'This verse is often quoted in English-speaking nations. Learn it and you will always have something to say.', current_date + 1),
+('The Lord is my shepherd; I shall not want.', 'Psalm 23:1', 'One of the most recognized verses in the English-speaking world. Master its rhythm today.', current_date + 2),
+('Trust in the Lord with all your heart and lean not on your own understanding.', 'Proverbs 3:5', 'A long verse — great for pronunciation practice. Focus on the flow, not perfection.', current_date + 3),
+('Your word is a lamp to my feet and a light to my path.', 'Psalm 119:105', 'Short, powerful, and poetic. Practice its natural stress pattern in English.', current_date + 4),
+('Be still and know that I am God.', 'Psalm 46:10', 'The simplest verse — and the hardest to say slowly with full weight. Try it three times.', current_date + 5),
+('Go therefore and make disciples of all nations.', 'Matthew 28:19', 'The Great Commission. If you have a calling to the nations, this is the verse to carry in your mouth.', current_date + 6);
+
+3. SISTEMA DE VOZ REAL — useVoice HOOK
+Crie o arquivo src/hooks/useVoice.ts:
+typescriptimport { useState, useRef } from 'react'
+
+const VOICE_IDS = {
+  american:   'EXAVITQu4vr4xnSDxMaL',
+  british:    'onwK4e9ZLuTAKqWW03F9',
+  australian: 'N2lVS1w4EtoT3dr4eOWO',
+  irish:      'XB0fDUnXU5powFXDhCwa',
+  canadian:   'pNInz6obpgDQGcFmaJgB'
+}
+
+const LANG_CODES = {
+  american: 'en-US', british: 'en-GB',
+  australian: 'en-AU', irish: 'en-IE', canadian: 'en-CA'
+}
+
+export function useVoice(accent: string = 'american') {
+  const [isPlaying, setIsPlaying] = useState(false)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
+  const apiKey = import.meta.env.VITE_ELEVENLABS_API_KEY
+
+  async function playAudio(text: string, slow: boolean = false) {
+    if (isPlaying) { stopAudio(); return }
+    setIsPlaying(true)
+    const voiceId = VOICE_IDS[accent] || VOICE_IDS.american
+
+    if (apiKey && apiKey !== 'your_elevenlabs_key') {
+      try {
+        const response = await fetch(
+          `https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`,
+          {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'xi-api-key': apiKey
+            },
+            body: JSON.stringify({
+              text,
+              model_id: 'eleven_monolingual_v1',
+              voice_settings: {
+                stability: slow ? 0.8 : 0.5,
+                similarity_boost: slow ? 0.6 : 0.75,
+                speaking_rate: slow ? 0.75 : 1.0
+              }
+            })
+          }
+        )
+        if (response.ok) {
+          const blob = await response.blob()
+          const url = URL.createObjectURL(blob)
+          audioRef.current = new Audio(url)
+          audioRef.current.onended = () => setIsPlaying(false)
+          audioRef.current.play()
+          return
+        }
+      } catch (e) { console.warn('ElevenLabs failed, using fallback') }
+    }
+
+    // Fallback: Web Speech API
+    const utterance = new SpeechSynthesisUtterance(text)
+    utterance.lang = LANG_CODES[accent] || 'en-US'
+    utterance.rate = slow ? 0.75 : 1.0
+    utterance.onend = () => setIsPlaying(false)
+    window.speechSynthesis.speak(utterance)
+  }
+
+  function stopAudio() {
+    audioRef.current?.pause()
+    window.speechSynthesis.cancel()
+    setIsPlaying(false)
+  }
+
+  return { playAudio, stopAudio, isPlaying }
+}
+Aplique o useVoice em TODOS estes lugares do app:
+
+Cada card de sotaque no Accent Selector → botão ▶ toca frase de exemplo: "Hello! This is how I sound."
+Cada frase na seção D do Gospel Nations → botão 🔊 à direita
+Cada palavra no vocabulário do ministério → botão 🔊 no bottom sheet
+Versículo do devocional diário → botão "Ouvir versículo"
+Lesson Screen → botão "Ouvir lição" abaixo do player placeholder
+Todos os flashcards → auto-play do front_text ao carregar o card (fase 1 do flashcard)
+
+Se a API key não estiver configurada, mostrar um banner amarelo no topo do app: "🔑 Configure sua API key da ElevenLabs em .env para ativar as vozes reais. Por enquanto usando voz do navegador."
+
+4. FLASHCARDS — FLUXO ÁUDIO PRIMEIRO
+Crie a tela completa de estudo de flashcards em src/pages/FlashcardStudy.tsx com este fluxo exato:
+FASE 1 — Tela de escuta (sem texto visível):
+
+Background: --royal-navy total
+Centro: 5 barras animadas em --royal-gold pulsando (CSS keyframes, alturas variadas, animação ease-in-out infinite)
+Texto acima das barras: "Ouça primeiro. Tente entender sem ler." (cor: --royal-muted)
+Auto-play do front_text via useVoice ao entrar nesta fase
+Após 2 segundos do fim do áudio: tocar novamente em slow: true
+Após o segundo play: exibir botão "Ver o card →" na cor --royal-gold na parte inferior
+
+FASE 2 — Card visual (frente):
+
+Animação de entrada: slide da direita + fade, 400ms
+Card centralizado, fundo --royal-blue-mid, borda --royal-blue-light 0.5px, border-radius 16px, padding 2rem
+Palavra em inglês: 28px, --royal-white, centralizado, font-weight 500
+Fonética abaixo: 14px, --royal-gold, centralizado
+Botão 🔊 pequeno abaixo da fonética: ao clicar, chama useVoice.playAudio(front_text)
+Botão "Virar card" na base do card: fundo --royal-red, texto branco
+
+FASE 3 — Card (verso após flip):
+
+Animação CSS rotateY(180deg), 500ms, transform-style: preserve-3d
+Verso: background --royal-navy-card com borda --royal-blue-light
+Tradução em português: 22px, --royal-white
+Frase de exemplo: 13px, --royal-muted, itálico, margin-top 8px
+Badge de categoria: background --royal-blue-soft, texto --royal-blue-light, border-radius pill
+Botão "Ouvir exemplo" com ícone 🔊: ao clicar chama useVoice.playAudio(example_sentence)
+
+FASE 4 — Auto-avaliação:
+
+3 botões full-width na base, espaçados 8px:
+
+😕 "Difícil" → background rgba(198,40,40,0.2), texto --royal-red-vivid — salva difficulty='hard', next_review_date=today
+🙂 "Ok" → background --royal-navy-border, texto --royal-muted — salva difficulty='ok', next_review_date=tomorrow
+✅ "Fácil" → background rgba(40,53,147,0.3), texto --royal-blue-light — salva difficulty='easy', next_review_date=+3 days
+
+
+Após qualquer resposta: salva em user_progress via Supabase e volta para FASE 1 com próximo card
+
+Tela de conclusão do deck:
+
+Ícone de coroa ♛ em --royal-gold, 48px
+Título: "Deck concluído!" em --royal-gold-light
+XP earned: "+10 XP" badge vermelho
+Texto: "Sua pronúncia está crescendo. Continue amanhã."
+Atualizar XP do usuário no Supabase: xp = xp + 10
+Botão "Voltar aos decks" → cor --royal-blue-mid
+
+Hub de Flashcards (tela /flashcards):
+Mostrar decks disponíveis como cards verticais:
+
+Fundo --royal-navy-card, borda --royal-navy-border
+Lado esquerdo: ícone do deck em --royal-gold
+Nome do deck em --royal-white, 15px 500
+"X cards · Y para revisar hoje" em --royal-muted 12px
+Botão "Estudar agora" → --royal-red, texto branco, border-radius pill
+Decks Gospel: visíveis apenas se profile.has_gospel_module === true
+Buscar contagem de cards_due_today: user_progress.next_review_date <= today
+
+
+Após implementar tudo isso, confirme:
+
+O app carrega com a nova paleta Royal (navy + azul royal + vermelho + dourado)
+Signup e login funcionam e salvam dados no Supabase
+Botões de voz funcionam com Web Speech API como fallback
+O fluxo de flashcard (ouvir → ver card → flip → avaliar) funciona de ponta a ponta
+Mostrar no console.log: "Royal App v1.0 — Supabase connected ✓" quando auth funcionar
